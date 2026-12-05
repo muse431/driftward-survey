@@ -1,6 +1,8 @@
 // ship.js — the SV Kestrel: Newtonian drift physics and its original silhouette
 // (long needle nose, twin sail fins). One job: how the ship moves and looks.
 
+import { FUEL_BURN_PER_SECOND } from './resources.js';
+
 // Thrust is the only thing that costs fuel; coasting is free.
 export const THRUST_ACCEL = 170; // px per second^2
 export const MAX_SPEED = 260; // px per second
@@ -80,34 +82,58 @@ export function drawShip(ctx, ship, camX, camY, time) {
   ctx.save();
   ctx.translate(x, y);
 
-  // Drift vector: velocity, drawn faint, so drift is visible.
+  // Drift vector: velocity, drawn bright with an arrowhead, so the drift the
+  // ship is actually carrying is visible at a glance — even in a thumbnail.
   const speed = Math.hypot(ship.vx, ship.vy);
   if (speed > 12) {
-    ctx.strokeStyle = 'rgba(143, 216, 255, 0.45)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 5]);
+    const vx = ship.vx * 0.6;
+    const vy = ship.vy * 0.6;
+    ctx.strokeStyle = 'rgba(143, 216, 255, 0.9)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(ship.vx * 0.45, ship.vy * 0.45);
+    ctx.lineTo(vx, vy);
     ctx.stroke();
     ctx.setLineDash([]);
+    // Arrowhead at the end of the vector.
+    const headAngle = Math.atan2(vy, vx);
+    ctx.fillStyle = 'rgba(143, 216, 255, 0.9)';
+    ctx.beginPath();
+    ctx.moveTo(vx + Math.cos(headAngle) * 8, vy + Math.sin(headAngle) * 8);
+    ctx.lineTo(vx + Math.cos(headAngle + 2.6) * 7, vy + Math.sin(headAngle + 2.6) * 7);
+    ctx.lineTo(vx + Math.cos(headAngle - 2.6) * 7, vy + Math.sin(headAngle - 2.6) * 7);
+    ctx.closePath();
+    ctx.fill();
   }
 
   ctx.rotate(ship.angle + Math.PI / 2);
 
-  // Engine flame: two flickering tongues behind the hull.
+  // Engine flame: two flickering tongues behind the hull, big and hot so
+  // thrust reads in a shrunken screenshot.
   if (ship.flame > 0.05) {
     const flick = 0.8 + 0.25 * Math.sin(time * 0.05) * Math.sin(time * 0.031);
-    const len = 26 * ship.flame * flick;
+    const len = 40 * ship.flame * flick;
+    // Outer glow tongue, wider and softer.
+    const glow = ctx.createLinearGradient(0, 12, 0, 12 + len * 1.25);
+    glow.addColorStop(0, 'rgba(255, 120, 40, 0.55)');
+    glow.addColorStop(1, 'rgba(255, 80, 30, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.moveTo(-8, 12);
+    ctx.lineTo(0, 12 + len * 1.25);
+    ctx.lineTo(8, 12);
+    ctx.closePath();
+    ctx.fill();
     const g = ctx.createLinearGradient(0, 12, 0, 12 + len);
-    g.addColorStop(0, 'rgba(255, 220, 130, 0.95)');
-    g.addColorStop(0.5, 'rgba(255, 140, 60, 0.8)');
+    g.addColorStop(0, 'rgba(255, 240, 180, 1)');
+    g.addColorStop(0.5, 'rgba(255, 140, 60, 0.9)');
     g.addColorStop(1, 'rgba(255, 80, 30, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(-4.5, 12);
+    ctx.moveTo(-6.5, 12);
     ctx.lineTo(0, 12 + len);
-    ctx.lineTo(4.5, 12);
+    ctx.lineTo(6.5, 12);
     ctx.closePath();
     ctx.fill();
   }
@@ -148,6 +174,20 @@ export function drawShip(ctx, ship, camX, camY, time) {
   ctx.fill();
 
   ctx.restore();
+
+  // While thrusting, say what it costs: the burn rate, right under the ship,
+  // so the fuel decision is visible in the frame, not just in the side panel.
+  if (ship.flame > 0.3) {
+    ctx.save();
+    ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
+    ctx.strokeText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 52);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 52);
+    ctx.restore();
+  }
 
   // Soft shield ring while the ship is fresh (a landing cue, not a mechanic).
   ctx.strokeStyle = 'rgba(143, 216, 255, 0.18)';

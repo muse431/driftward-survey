@@ -66,6 +66,52 @@ export function applySurvey(site, resources, surveyed) {
   return { site, outcome, entries };
 }
 
+// A discovery banner: big type across the top of the map the moment a sample
+// lands, so the find is unmissable even in a shrunken screenshot.
+export const BANNER_DURATION_MS = 2800;
+
+export function createDiscoveryBanner(site, outcome, now) {
+  const parts = [`+${outcome.data} DATA`];
+  if (outcome.fuel) parts.push(`+${outcome.fuel} FUEL`);
+  if (outcome.hull) parts.push(`-${outcome.hull} HULL`);
+  return { siteName: site.name, line: parts.join('  ·  '), start: now };
+}
+
+// Draw the banner: "DISCOVERY" + site name + the payout, fading out over
+// BANNER_DURATION_MS. Returns false once the banner has expired.
+export function drawDiscoveryBanner(ctx, banner, now) {
+  if (!banner) return false;
+  const age = now - banner.start;
+  if (age < 0 || age >= BANNER_DURATION_MS) return false;
+  const t = age / BANNER_DURATION_MS;
+  const alpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+  const w = 560;
+  const h = 92;
+  const bx = (920 - w) / 2;
+  const by = 26;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(7, 13, 26, 0.92)';
+  ctx.strokeStyle = '#ffd27a';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, w, h, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd27a';
+  ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('✦  DISCOVERY  ✦', 460, by + 26);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(banner.siteName, 460, by + 56);
+  ctx.fillStyle = '#8fe3b0';
+  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(banner.line, 460, by + 80);
+  ctx.restore();
+  return true;
+}
+
 // Draw the sampling beam: a line from ship to site with a progress arc.
 export function drawSampling(ctx, surveyor, ship, camX, camY, now) {
   const active = surveyor.active;
@@ -90,8 +136,11 @@ export function drawSampling(ctx, surveyor, ship, camX, camY, now) {
   ctx.arc(tx, ty, active.site.r + 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * t);
   ctx.stroke();
   ctx.fillStyle = '#eaf4ff';
-  ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(`SAMPLING… ${Math.round(t * 100)}%`, tx, ty - active.site.r - 34);
+  ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
+  // Below the site, clear of the trait label above it.
+  ctx.strokeText(`SAMPLING… ${Math.round(t * 100)}%`, tx, ty + active.site.r + 58);
+  ctx.fillText(`SAMPLING… ${Math.round(t * 100)}%`, tx, ty + active.site.r + 58);
   ctx.restore();
 }

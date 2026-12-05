@@ -6,10 +6,10 @@ import {
   SECTOR, SECTOR_CENTER, createStarfield, createNebulae,
   createCamera, followCamera, drawStarfield, drawSectorBounds, screenToWorld,
 } from './star-map.js';
-import { SITES, drawSite, nearestSite, siteDataValue } from './planets.js';
+import { SITES, drawSite, nearestSite, surveyOutcome } from './planets.js';
 import { createShip, updateShip, drawShip } from './ship.js';
 import { createScanner, scanTick, reping, prunePulses, drawPulses, drawTraitCard, SCAN_RANGE } from './scan.js';
-import { createSurveyor, canSurvey, startSurvey, surveyTick, drawSampling, SURVEY_RANGE } from './survey.js';
+import { createSurveyor, canSurvey, startSurvey, surveyTick, drawSampling, createDiscoveryBanner, drawDiscoveryBanner, SURVEY_RANGE } from './survey.js';
 import { createResources, FUEL_BURN_PER_SECOND, SURVEY_FUEL_COST, isRunOver } from './resources.js';
 import { createLog, addLogEntry, addLogEntries, renderLog } from './log.js';
 import { bindHud, updateHud } from './hud.js';
@@ -33,6 +33,7 @@ let log = createLog();
 let camera = createCamera(VIEW_W, VIEW_H);
 let navMarker = null; // {x, y} world coords, or null
 let endReason = '';
+let banner = null; // live discovery banner, or null
 let shotMode = null; // 'start' | 'flight' | 'scan' | 'tally' | null
 let lastReping = 0;
 
@@ -138,14 +139,17 @@ function applyShotMode() {
     navMarker = { x: 760, y: 480 };
     resources.fuel = 62;
     resources.hull = 88;
-    resources.data = 342;
+    resources.data = 258;
     resources.sitesSurveyed = 2;
     scanner.revealed.add('halcyon');
     scanner.revealed.add('vela');
     surveyed.add('halcyon');
     surveyed.add('vela');
-    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +142 DATA.`, 'find');
+    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +138 DATA.`, 'find');
     addLogEntry(log, `<b>VELA'S EMBER</b> — Hot rock. The hull took it. +120 DATA, -18 HULL.`, 'find');
+    addLogEntry(log, `Scan: <b>OSSUARY</b> reads OLD RUINS — 488 DATA if surveyed. The rim pays best.`, 'note');
+    // The Halcyon find is still landing: the banner shows the moment.
+    banner = createDiscoveryBanner({ name: 'HALCYON' }, { data: 138, fuel: 0, hull: 0 }, performance.now());
     renderLog(log, logList, logEmpty);
     return;
   }
@@ -160,35 +164,38 @@ function applyShotMode() {
     ship.vx = 12; ship.vy = -8;
     ship.angle = Math.atan2(mir.y - ship.y, mir.x - ship.x);
     resources.fuel = 74;
-    resources.data = 142;
+    resources.data = 138;
     resources.sitesSurveyed = 1;
     scanner.revealed.add('mir');
     scanner.revealed.add('halcyon');
     surveyed.add('halcyon');
     reping(scanner, mir, performance.now());
-    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +142 DATA.`, 'find');
+    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +138 DATA.`, 'find');
     renderLog(log, logList, logEmpty);
     return;
   }
   if (shotMode === 'tally') {
     state = 'playing';
     hideStart(screens);
-    // A finished run: six finds, one story, grade CARTOGRAPHER.
+    // A finished run: seven finds, one story, grade SEASONED SURVEYOR.
+    // Every number below is the game's own surveyOutcome() for that site,
+    // and FINAL DATA is their sum (138+120+151+326+74+25+87 = 921).
     resources.fuel = 0;
-    resources.data = 1187;
-    resources.sitesSurveyed = 6;
-    const done = ['halcyon', 'vela', 'mir', 'talos', 'kepler', 'sable'];
+    resources.data = 921;
+    resources.sitesSurveyed = 7;
+    const done = ['halcyon', 'vela', 'mir', 'talos', 'kepler', 'sable', 'nant'];
     for (const id of done) {
       scanner.revealed.add(id);
       surveyed.add(id);
     }
-    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +142 DATA.`, 'find');
+    addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +138 DATA.`, 'find');
     addLogEntry(log, `<b>VELA'S EMBER</b> — Hot rock. The hull took it. +120 DATA, -18 HULL.`, 'find');
-    addLogEntry(log, `<b>MIR</b> — Ice veins, rich and clean. +168 DATA.`, 'find');
-    addLogEntry(log, `<b>TALOS</b> — Old ruins — someone was here first. +268 DATA.`, 'story');
+    addLogEntry(log, `<b>MIR</b> — Ice veins, rich and clean. +151 DATA.`, 'find');
+    addLogEntry(log, `<b>TALOS</b> — Old ruins — someone was here first. +326 DATA.`, 'story');
     addLogEntry(log, `&ldquo;A beacon, still warm, still repeating a name no chart knows.&rdquo;`, 'story');
-    addLogEntry(log, `<b>KEPLER DRIFT</b> — A fuel seep! Tank topped up. +61 DATA, +35 FUEL.`, 'find');
+    addLogEntry(log, `<b>KEPLER DRIFT</b> — A fuel seep! Tank topped up. +74 DATA, +45 FUEL.`, 'find');
     addLogEntry(log, `<b>SABLE</b> — Silent ground. +25 DATA.`, 'find');
+    addLogEntry(log, `<b>NANT</b> — A fuel seep! Tank topped up. +87 DATA, +45 FUEL.`, 'find');
     renderLog(log, logList, logEmpty);
     endRun('out of fuel');
   }
@@ -217,7 +224,7 @@ function frame(now) {
     }
     const revealed = scanTick(scanner, ship, SITES, now);
     if (revealed) {
-      addLogEntry(log, `Scan: <b>${revealed.name}</b> reads ${revealed.trait.replace('_', ' ')} — ${siteDataValue(revealed)} DATA if surveyed.`, 'note');
+      addLogEntry(log, `Scan: <b>${revealed.name}</b> reads ${revealed.trait.replace('_', ' ')} — ${surveyOutcome(revealed).data} DATA if surveyed.`, 'note');
       renderLog(log, logList, logEmpty);
     }
     prunePulses(scanner, now);
@@ -228,6 +235,7 @@ function frame(now) {
     }
     const result = surveyTick(surveyor, ship, resources, surveyed, now);
     if (result && !result.cancelled) {
+      banner = createDiscoveryBanner(result.site, result.outcome, now);
       addLogEntries(log, result.entries);
       renderLog(log, logList, logEmpty);
     } else if (result && result.cancelled) {
@@ -267,6 +275,7 @@ function draw(now) {
     drawShip(ctx, ship, camera.x, camera.y, now);
     drawNavMarker(ctx);
     drawSurveyPrompt(ctx);
+    drawDiscoveryBanner(ctx, banner, now);
   }
 }
 

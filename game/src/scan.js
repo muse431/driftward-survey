@@ -1,7 +1,7 @@
 // scan.js — the survey pulse: fly close, the ring goes out, and the site's
 // trait card is revealed before you commit fuel to a survey. One job: reveal.
 
-import { TRAITS } from './planets.js';
+import { TRAITS, surveyOutcome } from './planets.js';
 
 // A site is scannable when the ship is inside its scan lane.
 export const SCAN_RANGE = 150;
@@ -41,43 +41,58 @@ export function prunePulses(scanner, now) {
 }
 
 // Draw every live pulse: an expanding ring, bright at the front, fading behind.
+// Two rings plus a soft halo, so the scan reads even in a shrunken screenshot.
 export function drawPulses(ctx, scanner, camX, camY, now) {
   for (const p of scanner.pulses) {
     const age = now - p.start;
     if (age < 0 || age >= PULSE_DURATION_MS) continue;
     const t = age / PULSE_DURATION_MS;
     const r = 12 + (p.maxR - 12) * t;
-    const alpha = 1 - t * 0.85;
+    const alpha = 1 - t * 0.7;
     const x = p.x - camX;
     const y = p.y - camY;
-    ctx.strokeStyle = `rgba(143, 216, 255, ${alpha.toFixed(3)})`;
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = `rgba(143, 216, 255, ${(alpha * 0.35).toFixed(3)})`;
+    ctx.lineWidth = 16;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = `rgba(143, 216, 255, ${(alpha * 0.45).toFixed(3)})`;
-    ctx.lineWidth = 9;
+    ctx.strokeStyle = `rgba(143, 216, 255, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.96, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(3)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.94, 0, Math.PI * 2);
+    ctx.stroke();
+    // A trailing echo ring, half a beat behind the front.
+    const rt = Math.max(0, t - 0.18);
+    const rr = 12 + (p.maxR - 12) * rt;
+    ctx.strokeStyle = `rgba(143, 216, 255, ${(0.5 * (1 - rt)).toFixed(3)})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y, rr, 0, Math.PI * 2);
     ctx.stroke();
   }
 }
 
-// The trait card drawn beside a revealed site: name, trait, and the survey hint.
+// The trait card drawn beside a revealed site: name, trait, the survey hint,
+// and what the survey is worth — the number that makes the route a decision.
 export function drawTraitCard(ctx, site, camX, camY) {
   const trait = siteTrait(site);
   const x = site.x - camX;
   const y = site.y - camY;
-  const w = 230;
-  const h = 64;
+  const w = 280;
+  const h = 92;
   // Anchor the card to the right of the site, or the left if it would run off.
   let bx = x + site.r + 18;
   if (bx + w > 920) bx = x - site.r - 18 - w;
   const by = Math.max(10, Math.min(800 - h - 10, y - h / 2));
   ctx.save();
-  ctx.fillStyle = 'rgba(7, 13, 26, 0.92)';
+  ctx.fillStyle = 'rgba(7, 13, 26, 0.94)';
   ctx.strokeStyle = trait.color;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.roundRect(bx, by, w, h, 5);
   ctx.fill();
@@ -90,16 +105,25 @@ export function drawTraitCard(ctx, site, camX, camY) {
   ctx.fillStyle = trait.color;
   ctx.fill();
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#eaf4ff';
-  ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(site.name, bx + 12, by + 20);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(site.name, bx + 14, by + 24);
   ctx.fillStyle = trait.color;
-  ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(trait.label, bx + 12, by + 38);
-  ctx.fillStyle = '#b9cfe2';
-  ctx.font = '12px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(trait.hint, bx + 12, by + 54);
+  ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(trait.label, bx + 14, by + 46);
+  ctx.fillStyle = '#ffd27a';
+  ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`SURVEY: +${siteSurveyValue(site)} DATA`, bx + 14, by + 68);
+  ctx.fillStyle = '#c3d6e8';
+  ctx.font = '13px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(trait.hint, bx + 14, by + 86);
   ctx.restore();
+}
+
+// What surveying this site pays, trait multipliers included — the number the
+// card and the site label both show, so the two never disagree.
+export function siteSurveyValue(site) {
+  return surveyOutcome(site).data;
 }
 
 function siteTrait(site) {

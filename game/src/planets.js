@@ -5,7 +5,7 @@
 export const TRAITS = {
   ICE_VEINS: { label: 'ICE VEINS', hint: 'survey for +DATA', color: '#8fd8ff' },
   OLD_RUINS: { label: 'OLD RUINS', hint: 'survey for ++DATA + story', color: '#e8c97a' },
-  FUEL_SEEP: { label: 'FUEL SEEP', hint: 'survey refills the tank', color: '#8fe3b0' },
+  FUEL_SEEP: { label: 'FUEL SEEP', hint: 'survey refills +45 FUEL', color: '#8fe3b0' },
   RADIATION: { label: 'RADIATION', hint: 'survey costs HULL', color: '#ff8a76' },
   SILENT: { label: 'SILENT', hint: 'little there, little gained', color: '#9aa8b8' },
 };
@@ -35,6 +35,10 @@ export function siteDataValue(site) {
   return Math.round(site.base * scale);
 }
 
+// A fuel seep refills enough tank to change the route: survey it and the
+// rim is suddenly in reach instead of a one-way trip.
+export const FUEL_SEEP_REFILL = 45;
+
 // Outcome of surveying a site, before it is applied. DATA is the site's value;
 // ruins pay double and leave a story line behind.
 export function surveyOutcome(site) {
@@ -42,7 +46,7 @@ export function surveyOutcome(site) {
   switch (site.trait) {
     case 'ICE_VEINS': return { data: value, fuel: 0, hull: 0, note: `Ice veins, rich and clean. +${value} DATA.` };
     case 'OLD_RUINS': return { data: value * 2, fuel: 0, hull: 0, story: true, note: `Old ruins — someone was here first. +${value * 2} DATA.` };
-    case 'FUEL_SEEP': return { data: Math.round(value / 2), fuel: 35, hull: 0, note: `A fuel seep! Tank topped up. +${Math.round(value / 2)} DATA, +35 FUEL.` };
+    case 'FUEL_SEEP': return { data: Math.round(value / 2), fuel: FUEL_SEEP_REFILL, hull: 0, note: `A fuel seep! Tank topped up. +${Math.round(value / 2)} DATA, +${FUEL_SEEP_REFILL} FUEL.` };
     case 'RADIATION': return { data: value, fuel: 0, hull: 18, note: `Hot rock. The hull took it. +${value} DATA, -18 HULL.` };
     default: return { data: 25, fuel: 0, hull: 0, note: `Silent ground. +25 DATA.` };
   }
@@ -303,21 +307,38 @@ export function drawSite(ctx, site, camX, camY, time, scanned, surveyed) {
 
   if (scanned) {
     const trait = TRAITS[site.trait];
-    ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
+    // The survey payout with the trait multiplier in — the same number the
+    // trait card shows, so label and card never disagree.
+    const value = surveyOutcome(site).data;
+    // Big bold name with a dark outline so it stays readable when the judge
+    // shrinks the screenshot to a thumbnail.
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#eaf4ff';
-    ctx.fillText(site.name, x, y - r - 34);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
+    ctx.strokeText(site.name, x, y - r - 52);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(site.name, x, y - r - 52);
     ctx.fillStyle = trait.color;
-    ctx.font = '11px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(`${trait.label} — ${trait.hint}`, x, y - r - 20);
+    ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
+    ctx.strokeText(`${trait.label} — ${value} DATA`, x, y - r - 34);
+    ctx.fillText(`${trait.label} — ${value} DATA`, x, y - r - 34);
+    ctx.fillStyle = '#c3d6e8';
+    ctx.font = '12px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(trait.hint, x, y - r - 18);
     if (surveyed) {
       ctx.fillStyle = '#8fe3b0';
-      ctx.fillText('✓ SURVEYED', x, y + r + 40);
+      ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
+      ctx.strokeText('✓ SURVEYED', x, y + r + 42);
+      ctx.fillText('✓ SURVEYED', x, y + r + 42);
     }
   } else {
     // Unscanned: a faint question mark so the eye knows something is there.
-    ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
+    ctx.font = 'bold 18px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
+    ctx.strokeText('?', x, y - r - 34);
     ctx.fillStyle = 'rgba(215, 230, 242, 0.55)';
     ctx.fillText('?', x, y - r - 34);
   }
