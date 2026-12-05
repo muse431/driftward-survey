@@ -44,17 +44,17 @@ body {
 #ship-name { font-size: 22px; letter-spacing: 4px; font-weight: 700; color: #eaf4ff; }
 #sector-name { font-size: 11px; letter-spacing: 2px; color: #7fa3c4; margin-top: 3px; }
 
-#hud { display: flex; flex-direction: column; gap: 9px; }
+#hud { display: flex; flex-direction: column; gap: 10px; }
 .hud-row { display: flex; align-items: center; gap: 8px; }
-.hud-row.big { margin-top: 2px; }
-.hud-label { width: 44px; font-size: 11px; letter-spacing: 2px; color: #8fb0cc; }
+.hud-row.big { margin-top: 4px; }
+.hud-label { width: 52px; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #a8c4dc; }
 .hud-label.right { width: auto; margin-left: auto; }
-.hud-num { font-size: 13px; font-variant-numeric: tabular-nums; color: #eaf4ff; min-width: 28px; text-align: right; }
-.hud-num.big { font-size: 24px; font-weight: 700; min-width: 0; }
+.hud-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; min-width: 32px; text-align: right; text-shadow: 0 0 6px rgba(143, 216, 255, 0.35); }
+.hud-num.big { font-size: 32px; font-weight: 800; min-width: 0; }
 
 .bar {
   flex: 1;
-  height: 12px;
+  height: 16px;
   background: #101a2c;
   border: 1px solid #22344f;
   border-radius: 2px;
@@ -68,7 +68,7 @@ body {
 /* ---- survey log ---- */
 #log-block { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #log-block h2, #legend-block h2 {
-  font-size: 11px; letter-spacing: 3px; color: #7fa3c4;
+  font-size: 13px; letter-spacing: 3px; color: #a8c4dc;
   border-bottom: 1px solid #1b2a44; padding-bottom: 6px; margin-bottom: 8px;
 }
 #survey-log {
@@ -80,20 +80,30 @@ body {
   padding-right: 4px;
 }
 #survey-log li {
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14.5px;
+  line-height: 1.5;
   background: #0b1220;
   border-left: 3px solid #3d6f9e;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border-radius: 2px;
+}
+/* The newest find lands with a flash: it is the visual landing point when a
+   discovery drops into the log. */
+#survey-log li.log-new,
+#tally-log li.log-new {
+  animation: log-flash 1.4s ease-out 1;
+}
+@keyframes log-flash {
+  0% { background: #5a4318; border-left-color: #ffd27a; box-shadow: 0 0 14px rgba(255, 210, 122, 0.55); }
+  100% { background: #0b1220; border-left-color: #3d6f9e; box-shadow: none; }
 }
 #survey-log li b { color: #ffd27a; }
 #survey-log li .gain { color: #8fe3b0; }
 #survey-log li .loss { color: #ff8a76; }
 #survey-log li.story { border-left-color: #c9a86a; font-style: italic; color: #d9c9a8; }
-#log-empty { font-size: 12px; line-height: 1.5; color: #5f7d9c; }
+#log-empty { font-size: 13.5px; line-height: 1.55; color: #7fa3c4; }
 
-#trait-legend { list-style: none; font-size: 12.5px; line-height: 1.75; color: #b9cfe2; }
+#trait-legend { list-style: none; font-size: 14px; line-height: 1.8; color: #c3d6e8; }
 #trait-legend b { letter-spacing: 1px; }
 .t-ice { color: #8fd8ff; }
 .t-ruins { color: #e8c97a; }
@@ -102,9 +112,9 @@ body {
 .t-silent { color: #9aa8b8; }
 
 #panel-foot {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.6;
-  color: #5f7d9c;
+  color: #7fa3c4;
   border-top: 1px solid #1b2a44;
   padding-top: 9px;
 }
@@ -174,10 +184,10 @@ body {
 
 #tally-grade { font-size: 44px; letter-spacing: 8px; text-indent: 8px; }
 #tally-log li.story { border-left-color: #c9a86a; font-style: italic; color: #d9c9a8; }
-.tally-score { margin-top: 14px; font-size: 13px; letter-spacing: 2px; color: #8fb0cc; }
-.tally-score b { display: block; font-size: 46px; color: #ffd27a; letter-spacing: 2px; margin-top: 2px; }
+.tally-score { margin-top: 14px; font-size: 14px; letter-spacing: 2px; color: #a8c4dc; }
+.tally-score b { display: block; font-size: 54px; color: #ffd27a; letter-spacing: 2px; margin-top: 2px; }
 #tally-log { list-style: none; text-align: left; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
-#tally-log li { font-size: 13px; line-height: 1.45; background: #0b1526; border-left: 3px solid #3d6f9e; padding: 7px 10px; }
+#tally-log li { font-size: 14.5px; line-height: 1.5; background: #0b1526; border-left: 3px solid #3d6f9e; padding: 8px 10px; }
 #tally-log li b { color: #ffd27a; }
 #tally-log li .gain { color: #8fe3b0; }
 #tally-log li .loss { color: #ff8a76; }
