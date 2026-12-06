@@ -41,20 +41,20 @@ body {
 }
 
 #panel-head { border-bottom: 1px solid #1b2a44; padding-bottom: 10px; }
-#ship-name { font-size: 22px; letter-spacing: 4px; font-weight: 700; color: #eaf4ff; }
-#sector-name { font-size: 11px; letter-spacing: 2px; color: #7fa3c4; margin-top: 3px; }
+#ship-name { font-size: 24px; letter-spacing: 4px; font-weight: 700; color: #eaf4ff; }
+#sector-name { font-size: 12px; letter-spacing: 2px; color: #7fa3c4; margin-top: 3px; }
 
 #hud { display: flex; flex-direction: column; gap: 10px; }
 .hud-row { display: flex; align-items: center; gap: 8px; }
 .hud-row.big { margin-top: 4px; }
-.hud-label { width: 52px; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #a8c4dc; }
+.hud-label { width: 56px; font-size: 14px; font-weight: 700; letter-spacing: 2px; color: #a8c4dc; }
 .hud-label.right { width: auto; margin-left: auto; }
-.hud-num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; min-width: 32px; text-align: right; text-shadow: 0 0 6px rgba(143, 216, 255, 0.35); }
-.hud-num.big { font-size: 32px; font-weight: 800; min-width: 0; }
+.hud-num { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; min-width: 36px; text-align: right; text-shadow: 0 0 6px rgba(143, 216, 255, 0.35); }
+.hud-num.big { font-size: 40px; font-weight: 800; min-width: 0; }
 
 .bar {
   flex: 1;
-  height: 16px;
+  height: 18px;
   background: #101a2c;
   border: 1px solid #22344f;
   border-radius: 2px;
@@ -80,7 +80,7 @@ body {
   padding-right: 4px;
 }
 #survey-log li {
-  font-size: 14.5px;
+  font-size: 15.5px;
   line-height: 1.5;
   background: #0b1220;
   border-left: 3px solid #3d6f9e;
@@ -103,7 +103,7 @@ body {
 #survey-log li.story { border-left-color: #c9a86a; font-style: italic; color: #d9c9a8; }
 #log-empty { font-size: 13.5px; line-height: 1.55; color: #7fa3c4; }
 
-#trait-legend { list-style: none; font-size: 14px; line-height: 1.8; color: #c3d6e8; }
+#trait-legend { list-style: none; font-size: 15px; line-height: 1.8; color: #c3d6e8; }
 #trait-legend b { letter-spacing: 1px; }
 .t-ice { color: #8fd8ff; }
 .t-ruins { color: #e8c97a; }
@@ -185,9 +185,9 @@ body {
 #tally-grade { font-size: 44px; letter-spacing: 8px; text-indent: 8px; }
 #tally-log li.story { border-left-color: #c9a86a; font-style: italic; color: #d9c9a8; }
 .tally-score { margin-top: 14px; font-size: 14px; letter-spacing: 2px; color: #a8c4dc; }
-.tally-score b { display: block; font-size: 54px; color: #ffd27a; letter-spacing: 2px; margin-top: 2px; }
+.tally-score b { display: block; font-size: 60px; color: #ffd27a; letter-spacing: 2px; margin-top: 2px; }
 #tally-log { list-style: none; text-align: left; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
-#tally-log li { font-size: 14.5px; line-height: 1.5; background: #0b1526; border-left: 3px solid #3d6f9e; padding: 8px 10px; }
+#tally-log li { font-size: 15.5px; line-height: 1.5; background: #0b1526; border-left: 3px solid #3d6f9e; padding: 8px 10px; }
 #tally-log li b { color: #ffd27a; }
 #tally-log li .gain { color: #8fe3b0; }
 #tally-log li .loss { color: #ff8a76; }
