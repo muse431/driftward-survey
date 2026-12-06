@@ -86,10 +86,10 @@ export function drawShip(ctx, ship, camX, camY, time) {
   // ship is actually carrying is visible at a glance — even in a thumbnail.
   const speed = Math.hypot(ship.vx, ship.vy);
   if (speed > 12) {
-    const vx = ship.vx * 0.6;
-    const vy = ship.vy * 0.6;
+    const vx = ship.vx * 0.8;
+    const vy = ship.vy * 0.8;
     ctx.strokeStyle = 'rgba(143, 216, 255, 0.9)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.setLineDash([5, 5]);
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -100,20 +100,23 @@ export function drawShip(ctx, ship, camX, camY, time) {
     const headAngle = Math.atan2(vy, vx);
     ctx.fillStyle = 'rgba(143, 216, 255, 0.9)';
     ctx.beginPath();
-    ctx.moveTo(vx + Math.cos(headAngle) * 8, vy + Math.sin(headAngle) * 8);
-    ctx.lineTo(vx + Math.cos(headAngle + 2.6) * 7, vy + Math.sin(headAngle + 2.6) * 7);
-    ctx.lineTo(vx + Math.cos(headAngle - 2.6) * 7, vy + Math.sin(headAngle - 2.6) * 7);
+    ctx.moveTo(vx + Math.cos(headAngle) * 9, vy + Math.sin(headAngle) * 9);
+    ctx.lineTo(vx + Math.cos(headAngle + 2.6) * 8, vy + Math.sin(headAngle + 2.6) * 8);
+    ctx.lineTo(vx + Math.cos(headAngle - 2.6) * 8, vy + Math.sin(headAngle - 2.6) * 8);
     ctx.closePath();
     ctx.fill();
   }
 
   ctx.rotate(ship.angle + Math.PI / 2);
+  // The Kestrel is the hero of the frame: draw it a third bigger so the
+  // silhouette and the flame still read when the screenshot is shrunk.
+  ctx.scale(1.35, 1.35);
 
   // Engine flame: two flickering tongues behind the hull, big and hot so
   // thrust reads in a shrunken screenshot.
   if (ship.flame > 0.05) {
     const flick = 0.8 + 0.25 * Math.sin(time * 0.05) * Math.sin(time * 0.031);
-    const len = 40 * ship.flame * flick;
+    const len = 54 * ship.flame * flick;
     // Outer glow tongue, wider and softer.
     const glow = ctx.createLinearGradient(0, 12, 0, 12 + len * 1.25);
     glow.addColorStop(0, 'rgba(255, 120, 40, 0.55)');
@@ -179,13 +182,13 @@ export function drawShip(ctx, ship, camX, camY, time) {
   // so the fuel decision is visible in the frame, not just in the side panel.
   if (ship.flame > 0.3) {
     ctx.save();
-    ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
+    ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
-    ctx.strokeText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 52);
+    ctx.strokeText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 58);
     ctx.fillStyle = '#ffd27a';
-    ctx.fillText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 52);
+    ctx.fillText(`THRUST −${FUEL_BURN_PER_SECOND} FUEL/s`, x, y + 58);
     ctx.restore();
   }
 

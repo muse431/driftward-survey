@@ -2,6 +2,7 @@
 // trait card is revealed before you commit fuel to a survey. One job: reveal.
 
 import { TRAITS, surveyOutcome } from './planets.js';
+import { SURVEY_FUEL_COST } from './resources.js';
 
 // A site is scannable when the ship is inside its scan lane.
 export const SCAN_RANGE = 150;
@@ -83,8 +84,8 @@ export function drawTraitCard(ctx, site, camX, camY) {
   const trait = siteTrait(site);
   const x = site.x - camX;
   const y = site.y - camY;
-  const w = 280;
-  const h = 92;
+  const w = 300;
+  const h = 104;
   // Anchor the card to the right of the site, or the left if it would run off.
   let bx = x + site.r + 18;
   if (bx + w > 920) bx = x - site.r - 18 - w;
@@ -98,25 +99,26 @@ export function drawTraitCard(ctx, site, camX, camY) {
   ctx.fill();
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(bx - 8, y - by);
-  ctx.lineTo(bx, y - by - 6);
-  ctx.lineTo(bx, y - by + 6);
+  ctx.moveTo(bx - 8, y);
+  ctx.lineTo(bx, y - 6);
+  ctx.lineTo(bx, y + 6);
   ctx.closePath();
   ctx.fillStyle = trait.color;
   ctx.fill();
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(site.name, bx + 14, by + 24);
+  ctx.font = 'bold 18px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(site.name, bx + 14, by + 26);
   ctx.fillStyle = trait.color;
-  ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(trait.label, bx + 14, by + 46);
+  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(trait.label, bx + 14, by + 48);
   ctx.fillStyle = '#ffd27a';
-  ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(`SURVEY: +${siteSurveyValue(site)} DATA`, bx + 14, by + 68);
+  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.fillText(`SURVEY: +${siteSurveyValue(site)} DATA`, bx + 14, by + 70);
+  // The decision, priced in one line: what the survey pays and what it costs.
   ctx.fillStyle = '#c3d6e8';
   ctx.font = '13px "Segoe UI", Arial, sans-serif';
-  ctx.fillText(trait.hint, bx + 14, by + 86);
+  ctx.fillText(`COST −${SURVEY_FUEL_COST} FUEL · ${trait.hint}`, bx + 14, by + 92);
   ctx.restore();
 }
 

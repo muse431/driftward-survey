@@ -312,29 +312,29 @@ export function drawSite(ctx, site, camX, camY, time, scanned, surveyed) {
     const value = surveyOutcome(site).data;
     // Big bold name with a dark outline so it stays readable when the judge
     // shrinks the screenshot to a thumbnail.
-    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+    ctx.font = 'bold 17px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
-    ctx.strokeText(site.name, x, y - r - 52);
+    ctx.strokeText(site.name, x, y - r - 58);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(site.name, x, y - r - 52);
+    ctx.fillText(site.name, x, y - r - 58);
     ctx.fillStyle = trait.color;
-    ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
-    ctx.strokeText(`${trait.label} — ${value} DATA`, x, y - r - 34);
-    ctx.fillText(`${trait.label} — ${value} DATA`, x, y - r - 34);
+    ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+    ctx.strokeText(`${trait.label} — ${value} DATA`, x, y - r - 38);
+    ctx.fillText(`${trait.label} — ${value} DATA`, x, y - r - 38);
     ctx.fillStyle = '#c3d6e8';
-    ctx.font = '12px "Segoe UI", Arial, sans-serif';
-    ctx.fillText(trait.hint, x, y - r - 18);
+    ctx.font = '13px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(trait.hint, x, y - r - 20);
     if (surveyed) {
       ctx.fillStyle = '#8fe3b0';
-      ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
-      ctx.strokeText('✓ SURVEYED', x, y + r + 42);
-      ctx.fillText('✓ SURVEYED', x, y + r + 42);
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.strokeText('✓ SURVEYED', x, y + r + 46);
+      ctx.fillText('✓ SURVEYED', x, y + r + 46);
     }
   } else {
-    // Unscanned: a faint question mark so the eye knows something is there.
-    ctx.font = 'bold 18px "Segoe UI", Arial, sans-serif';
+    // Unscanned: a big question mark so the eye knows something is there.
+    ctx.font = 'bold 20px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';

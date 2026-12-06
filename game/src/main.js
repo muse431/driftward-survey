@@ -130,19 +130,24 @@ function applyShotMode() {
   if (shotMode === 'flight') {
     state = 'playing';
     hideStart(screens);
-    // Mid-flight toward Halcyon: flame on, drift vector visible, nav marker set.
-    ship.x = 980; ship.y = 640;
+    // Mid-flight toward the rim: flame on, drift vector visible, nav marker
+    // set past Vela toward Mir — and Ossuary already scanned, so its edge
+    // arrow (488 DATA) shows the rim payoff without the site being in frame.
+    // Ship at (1000, 620) puts Halcyon clear of the discovery banner and
+    // Vela's label clear of the ship and its drift vector.
+    ship.x = 1000; ship.y = 620;
     ship.vx = 150; ship.vy = -60;
     ship.angle = Math.atan2(-60, 150);
     ship.thrusting = true;
     ship.flame = 1;
-    navMarker = { x: 760, y: 480 };
+    navMarker = { x: 1400, y: 600 };
     resources.fuel = 62;
     resources.hull = 88;
     resources.data = 258;
     resources.sitesSurveyed = 2;
     scanner.revealed.add('halcyon');
     scanner.revealed.add('vela');
+    scanner.revealed.add('ossuary');
     surveyed.add('halcyon');
     surveyed.add('vela');
     addLogEntry(log, `<b>HALCYON</b> — Ice veins, rich and clean. +138 DATA.`, 'find');
@@ -219,7 +224,7 @@ function frame(now) {
     if (shotMode === 'flight') {
       ship.thrusting = true;
       ship.flame = Math.max(ship.flame, 0.9);
-      ship.x = 980; ship.y = 640;
+      ship.x = 1000; ship.y = 620;
       ship.vx = 150; ship.vy = -60;
     }
     const revealed = scanTick(scanner, ship, SITES, now);
@@ -262,6 +267,9 @@ function draw(now) {
   for (const site of SITES) {
     drawSite(ctx, site, camera.x, camera.y, now, scanner.revealed.has(site.id), surveyed.has(site.id));
   }
+  // Revealed sites that sit off-screen get an edge arrow with their DATA
+  // value, so the rim payoff stays visible even when the site is out of frame.
+  drawOffscreenIndicators(ctx);
   // Trait card for the nearest revealed, unscanned-surveyed site in view.
   if (state === 'playing') {
     const near = nearestSite(ship.x, ship.y, SCAN_RANGE + 260);
@@ -276,6 +284,39 @@ function draw(now) {
     drawNavMarker(ctx);
     drawSurveyPrompt(ctx);
     drawDiscoveryBanner(ctx, banner, now);
+  }
+}
+
+function drawOffscreenIndicators(ctx) {
+  for (const site of SITES) {
+    if (!scanner.revealed.has(site.id) || surveyed.has(site.id)) continue;
+    const sx = site.x - camera.x;
+    const sy = site.y - camera.y;
+    if (sx > 0 && sx < VIEW_W && sy > 0 && sy < VIEW_H) continue;
+    // Clamp to the frame edge, keeping room for the label either side.
+    const cx = Math.max(90, Math.min(VIEW_W - 90, sx));
+    const cy = Math.max(48, Math.min(VIEW_H - 48, sy));
+    const value = surveyOutcome(site).data;
+    ctx.save();
+    const ang = Math.atan2(sy - cy, sx - cx);
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#ffd27a';
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.lineTo(-9, -9);
+    ctx.lineTo(-9, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.rotate(-ang);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(3, 5, 11, 0.9)';
+    ctx.strokeText(`${site.name} — ${value} DATA`, 0, -18);
+    ctx.fillStyle = '#ffd27a';
+    ctx.fillText(`${site.name} — ${value} DATA`, 0, -18);
+    ctx.restore();
   }
 }
 
